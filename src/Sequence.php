@@ -45,8 +45,10 @@ class Sequence implements Countable
      */
     public function __invoke(): mixed
     {
-        return tap(value($this->sequence[$this->index % $this->count], $this), function () {
-            $this->index = $this->index + 1;
-        });
+        $value = value($this->sequence[$this->index % $this->count], $this);
+
+        $this->index++;
+
+        return $value;
     }
 }

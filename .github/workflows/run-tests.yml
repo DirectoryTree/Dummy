@@ -45,9 +45,34 @@ jobs:
           php-version: ${{ matrix.php }}
 
       - name: Install dependencies
+        env:
+          COMPOSER_POLICY_ADVISORIES_BLOCK: ${{ (matrix.laravel == '10.*' || matrix.laravel == '11.*') && '0' || '1' }}
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --dev
           composer update --prefer-dist --no-interaction
 
       - name: Execute tests
         run: vendor/bin/pest
+
+  standalone:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+
+      - name: Install Dummy in a standalone project
+        working-directory: ${{ runner.temp }}
+        run: |
+          composer init --name=dummy/standalone --no-interaction
+          composer config repositories.dummy path "$GITHUB_WORKSPACE"
+          composer require directorytree/dummy:@dev --no-interaction
+
+      - name: Run standalone tests
+        working-directory: ${{ runner.temp }}
+        run: php -d zend.assertions=1 "$GITHUB_WORKSPACE/tests/standalone.php"

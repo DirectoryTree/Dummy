@@ -132,9 +132,11 @@ class Factory
         }
 
         if ($this->count === null) {
-            return tap($this->makeInstance(), function (mixed $instance) {
-                $this->callAfterMaking($this->collect([$instance]));
-            });
+            $instance = $this->makeInstance();
+
+            $this->callAfterMaking($this->collect([$instance]));
+
+            return $instance;
         }
 
         if ($this->count < 1) {

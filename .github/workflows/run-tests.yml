@@ -45,6 +45,8 @@ jobs:
           php-version: ${{ matrix.php }}
 
       - name: Install dependencies
+        env:
+          COMPOSER_POLICY_ADVISORIES_BLOCK: ${{ (matrix.laravel == '10.*' || matrix.laravel == '11.*') && '0' || '1' }}
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --dev
           composer update --prefer-dist --no-interaction
